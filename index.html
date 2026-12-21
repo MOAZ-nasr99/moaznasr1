@@ -42,30 +42,62 @@
   </div>
   <script>
     const DB_URL = "https://moaz-997e9-default-rtdb.firebaseio.com/codes";
+
     function getDeviceId() {
       let id = localStorage.getItem("moaz_device_id");
-      if (!id) { id = "DEV-" + (crypto.randomUUID ? crypto.randomUUID() : (Date.now() + "-" + Math.random().toString(36).slice(2))); localStorage.setItem("moaz_device_id", id); }
+      if (!id) {
+        id = "DEV-" + (crypto.randomUUID ? crypto.randomUUID() : (Date.now() + "-" + Math.random().toString(36).slice(2)));
+        localStorage.setItem("moaz_device_id", id);
+      }
       return id;
     }
+
     async function unlockPortal() {
       const code = document.getElementById("codeInput").value.trim().toUpperCase();
       const msg = document.getElementById("msgBox");
       const btn = document.getElementById("unlockBtn");
       if (!code) return;
-      btn.disabled = true; msg.style.color = "#cbd5e1"; msg.textContent = "جاري التحقق...";
+
+      btn.disabled = true;
+      msg.style.color = "#cbd5e1";
+      msg.textContent = "جاري التحقق...";
+
       try {
         const res = await fetch(`${DB_URL}/${encodeURIComponent(code)}.json`);
         const data = await res.json();
-        if (!data) { msg.style.color = "#f87171"; msg.textContent = "الكود غير موجود."; btn.disabled = false; return; }
-        const myDevice = getDeviceId();
-        if (data.used && data.device && data.device !== myDevice) { msg.style.color = "#f87171"; msg.textContent = "الكود مستخدم على جهاز آخر بالفعل."; btn.disabled = false; return; }
-        if (!data.used) {
-          await fetch(`${DB_URL}/${encodeURIComponent(code)}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ used: true, device: myDevice, usedAt: Date.now() }) });
+
+        if (!data) {
+          msg.style.color = "#f87171";
+          msg.textContent = "الكود غير موجود.";
+          btn.disabled = false;
+          return;
         }
-        msg.style.color = "#4ade80"; msg.textContent = "تم التفعيل بنجاح على جهازك.";
+
+        const myDevice = getDeviceId();
+        if (data.used && data.device && data.device !== myDevice) {
+          msg.style.color = "#f87171";
+          msg.textContent = "الكود مستخدم على جهاز آخر بالفعل.";
+          btn.disabled = false;
+          return;
+        }
+
+        if (!data.used) {
+          await fetch(`${DB_URL}/${encodeURIComponent(code)}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ used: true, device: myDevice, usedAt: Date.now() })
+          });
+        }
+
+        msg.style.color = "#4ade80";
+        msg.textContent = "تم التفعيل بنجاح على جهازك.";
         document.getElementById("linksGrid").classList.add("open");
         document.getElementById("lockBox").style.display = "none";
-      } catch (e) { msg.style.color = "#f87171"; msg.textContent = "حصل خطأ في الاتصال، جرّب تاني."; btn.disabled = false; }
+      } catch (e) {
+        msg.style.color = "#f87171";
+        msg.textContent = "حصل خطأ في الاتصال، جرّب تاني.";
+        btn.disabled = false;
+      }
     }
   </script>
 </body>
