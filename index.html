@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>moaz el zoz - بوابة الامتحانات والمراجعات</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body { margin: 0; font-family: "Segoe UI", Tahoma, sans-serif; background: #0b1220; color: #f8fafc; padding: 32px 16px; }
+    .box { max-width: 720px; margin: 0 auto; background: #121c30; border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 16px; padding: 28px; }
+    h1 { margin: 0 0 8px; color: #d4af37; font-size: 26px; }
+    p.sub { margin: 0 0 20px; color: #cbd5e1; font-size: 14px; }
+    .lock-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    input { flex: 1; min-width: 200px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.35); background: #0b1220; color: #f8fafc; font-size: 15px; outline: none; }
+    button { padding: 12px 20px; border-radius: 10px; border: none; background: #d4af37; color: #0b1220; font-weight: 700; cursor: pointer; }
+    .msg { font-size: 13px; min-height: 20px; color: #f87171; margin-bottom: 16px; }
+    .grid { display: none; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid.open { display: grid; }
+    a.btn { display: block; text-decoration: none; background: #1e293b; color: #f8fafc; border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 12px; padding: 14px 16px; font-weight: 600; transition: 0.2s; }
+    a.btn:hover { background: #d4af37; color: #0b1220; }
+    .footer { margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(148, 163, 184, 0.25); font-size: 13px; color: #94a3b8; }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+  <div class="box">
+    <h1>بوابة الامتحانات - moaz el zoz</h1>
+    <p class="sub">أدخل كود الدخول لإظهار روابط الامتحانات والمراجعات:</p>
+    <div class="lock-row" id="lockBox">
+      <input type="text" id="codeInput" placeholder="اكتب كود الدخول هنا (مثال: ZOZ-1001-LBV)" autocomplete="off" />
+      <button type="button" id="unlockBtn" onclick="unlockPortal()">دخول</button>
+    </div>
+    <div class="msg" id="msgBox"></div>
+    <div class="grid" id="linksGrid">
+      <a class="btn" href="https://share.gemini.google/l115CVlpLHXK" target="_blank" rel="noopener">امتحان / مراجعة 1</a>
+      <a class="btn" href="https://share.gemini.google/iWMLeIb8mRgu" target="_blank" rel="noopener">امتحان / مراجعة 2</a>
+      <a class="btn" href="https://share.gemini.google/bPi1pxZu7OWi" target="_blank" rel="noopener">امتحان / مراجعة 3</a>
+      <a class="btn" href="https://share.gemini.google/8SpC7ASwqIZz" target="_blank" rel="noopener">امتحان / مراجعة 4</a>
+      <a class="btn" href="https://share.gemini.google/vqRT0irbui1G" target="_blank" rel="noopener">امتحان / مراجعة 5</a>
+      <a class="btn" href="https://share.gemini.google/0Rd6ON3r6U47" target="_blank" rel="noopener">امتحان / مراجعة 6</a>
+    </div>
+    <div class="footer">واتساب: 01279000655 | فودافون كاش: 01064049154</div>
+  </div>
+  <script>
+    const DB_URL = "https://moaz-997e9-default-rtdb.firebaseio.com/codes";
+    function getDeviceId() {
+      let id = localStorage.getItem("moaz_device_id");
+      if (!id) { id = "DEV-" + (crypto.randomUUID ? crypto.randomUUID() : (Date.now() + "-" + Math.random().toString(36).slice(2))); localStorage.setItem("moaz_device_id", id); }
+      return id;
+    }
+    async function unlockPortal() {
+      const code = document.getElementById("codeInput").value.trim().toUpperCase();
+      const msg =
