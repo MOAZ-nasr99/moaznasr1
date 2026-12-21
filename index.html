@@ -49,4 +49,24 @@
     }
     async function unlockPortal() {
       const code = document.getElementById("codeInput").value.trim().toUpperCase();
-      const msg =
+      const msg = document.getElementById("msgBox");
+      const btn = document.getElementById("unlockBtn");
+      if (!code) return;
+      btn.disabled = true; msg.style.color = "#cbd5e1"; msg.textContent = "جاري التحقق...";
+      try {
+        const res = await fetch(`${DB_URL}/${encodeURIComponent(code)}.json`);
+        const data = await res.json();
+        if (!data) { msg.style.color = "#f87171"; msg.textContent = "الكود غير موجود."; btn.disabled = false; return; }
+        const myDevice = getDeviceId();
+        if (data.used && data.device && data.device !== myDevice) { msg.style.color = "#f87171"; msg.textContent = "الكود مستخدم على جهاز آخر بالفعل."; btn.disabled = false; return; }
+        if (!data.used) {
+          await fetch(`${DB_URL}/${encodeURIComponent(code)}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ used: true, device: myDevice, usedAt: Date.now() }) });
+        }
+        msg.style.color = "#4ade80"; msg.textContent = "تم التفعيل بنجاح على جهازك.";
+        document.getElementById("linksGrid").classList.add("open");
+        document.getElementById("lockBox").style.display = "none";
+      } catch (e) { msg.style.color = "#f87171"; msg.textContent = "حصل خطأ في الاتصال، جرّب تاني."; btn.disabled = false; }
+    }
+  </script>
+</body>
+</html>
